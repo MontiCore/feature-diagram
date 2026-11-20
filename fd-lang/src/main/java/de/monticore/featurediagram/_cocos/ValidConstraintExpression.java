@@ -50,6 +50,11 @@ public class ValidConstraintExpression implements FeatureDiagramASTFeatureConstr
       error("'field access'", node.get_SourcePositionStart());
     }
 
+    @Override public void visit(ASTQualifiedNameExpression node) {
+      // names of features are NameExpressions (s. FeatureDiagramScopesGenitor)
+      error("'qualified name'", node.get_SourcePositionStart());
+    }
+
     @Override
     public void visit(ASTPlusPrefixExpression node){
       error("'+'", node.get_SourcePositionStart());

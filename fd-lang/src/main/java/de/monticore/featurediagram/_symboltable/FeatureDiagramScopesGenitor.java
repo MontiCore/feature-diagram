@@ -1,11 +1,16 @@
 /* (c) https://github.com/MontiCore/monticore */
 package de.monticore.featurediagram._symboltable;
 
+import de.monticore.expressions.commonexpressions._ast.ASTQualifiedNameExpression;
+import de.monticore.expressions.commonexpressions._visitor.CommonExpressionsVisitor2;
+import de.monticore.expressions.expressionsbasis._ast.ASTNameExpression;
 import de.monticore.featurediagram.FeatureDiagramMill;
 import de.monticore.featurediagram._ast.ASTFDCompilationUnit;
 import de.monticore.featurediagram._ast.ASTFeatureDiagram;
 import de.monticore.featurediagram._ast.ASTFeatureTreeRule;
 import de.monticore.featurediagram._ast.ASTGroupPart;
+import de.monticore.featurediagram._visitor.FeatureDiagramTraverser;
+import de.monticore.types3.util.PostTypeCheckNodeReplacer;
 
 import java.util.Deque;
 
@@ -26,9 +31,35 @@ public class FeatureDiagramScopesGenitor extends FeatureDiagramScopesGenitorTOP 
   public IFeatureDiagramArtifactScope createFromAST(ASTFDCompilationUnit rootNode) {
     String packageName = rootNode.isPresentPackage() ? rootNode.getPackage().toString() : "";
     handleImportStatements(rootNode);
+    replaceFeatureNames(rootNode);
     IFeatureDiagramArtifactScope artifactScope = super.createFromAST(rootNode);
     artifactScope.setPackageName(packageName);
     return artifactScope;
+  }
+
+  /**
+   * Names in cross-tree constraints are names of features (flat namespace),
+   * thus, they are represented as NameExpressions instead of qualified names.
+   *
+   * @param rootNode
+   */
+  protected void replaceFeatureNames(ASTFDCompilationUnit rootNode) {
+    FeatureDiagramTraverser traverser = FeatureDiagramMill.inheritanceTraverser();
+    traverser.add4CommonExpressions(new CommonExpressionsVisitor2() {
+      @Override
+      public void visit(ASTQualifiedNameExpression node) {
+        if (node.getMCQualifiedName().sizeParts() == 1) {
+          ASTNameExpression feature = FeatureDiagramMill.nameExpressionBuilder()
+              .setName(node.getMCQualifiedName().getParts(0))
+              .set_SourcePositionStart(node.get_SourcePositionStart())
+              .set_SourcePositionEnd(node.get_SourcePositionEnd())
+              .build();
+          PostTypeCheckNodeReplacer.addReplacement(node, feature);
+        }
+      }
+    });
+    rootNode.accept(traverser);
+    PostTypeCheckNodeReplacer.replace(FeatureDiagramMill::inheritanceTraverser, rootNode);
   }
 
   /**
