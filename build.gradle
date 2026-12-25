@@ -138,6 +138,9 @@ project(':fd-lang') {
     }
     checkArtifacts.dependsOn("checkArtifacts${mlcName}")
   }
+  // each MLC needs the symbol files of the MLCs it refers to
+  tasks.named("checkArtifactsFeatureConfiguration") { dependsOn("checkArtifactsFeatureDiagram") }
+  tasks.named("checkArtifactsFeatureConfigurationPartial") { dependsOn("checkArtifactsFeatureConfiguration") }
   // end integration with MLC
 
   // build sources jar with handwritten + generated sources
