@@ -33,14 +33,13 @@ subprojects {
   apply plugin: 'maven-publish'
 
   dependencies {
-    implementation "de.monticore.lang:mlc-lang:$mlc_version"
-    implementation "de.monticore.lang:mlc-tool:$mlc_version"
+    // MLC declares an outdated plexus-archiver, but does not use it
+    implementation("de.monticore.lang:mlc-lang:$mlc_version") { exclude group: 'org.codehaus.plexus', module: 'plexus-archiver' }
+    implementation("de.monticore.lang:mlc-tool:$mlc_version") { exclude group: 'org.codehaus.plexus', module: 'plexus-archiver' }
 
     implementation "de.monticore:monticore-grammar:$mc_version"
     implementation "de.monticore:monticore-runtime:$mc_version"
     implementation "de.se_rwth.commons:se-commons-logging:$logging_version"
-    // not used directly, only declared to override the outdated version from MLC
-    implementation "org.codehaus.plexus:plexus-archiver:$plexus_archiver_version"
     implementation "commons-cli:commons-cli:$commons_cli_version"
     implementation "com.google.guava:guava:$guava_version"
 
@@ -108,7 +107,7 @@ project(':fd-lang') {
    */
   tasks.register('checkArtifacts') { group = 'mlc' }
   configurations { MLC }
-  dependencies { MLC("de.monticore.lang:mlc-gradle:$mlc_version") }
+  dependencies { MLC("de.monticore.lang:mlc-gradle:$mlc_version") { exclude group: 'org.codehaus.plexus', module: 'plexus-archiver' } }
   def modelPath = []
   configurations.compileClasspath.resolve().each { modelPath.addAll(["-mp", it.toString()]) }
   configurations.grammarSymbolDependencies.resolve().each { modelPath.addAll(["-mp", it.toString()]) }
