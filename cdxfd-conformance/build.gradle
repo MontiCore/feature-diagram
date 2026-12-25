@@ -7,7 +7,7 @@ plugins {
     id 'jacoco'
     id 'de.monticore.generator'
     id 'maven-publish'
-    id "com.github.sherter.google-java-format" version "0.9"
+    id "com.github.sherter.google-java-format" version "$google_java_format_plugin_version"
 
 }
 
@@ -22,8 +22,8 @@ project(':cdxfd-conformance') {
         implementation "de.monticore:class2mc:$mc_version"
         grammar project(':fd-lang')
         implementation "com.google.guava:guava:$guava_version"
-        implementation 'org.junit.jupiter:junit-jupiter:5.7.0'
-        implementation 'tools.aqua:z3-turnkey:4.11.2'
+        implementation "org.junit.jupiter:junit-jupiter:$junit_version"
+        implementation "tools.aqua:z3-turnkey:$z3_turnkey_version"
         grammar "de.monticore.lang:cd4analysis:$mc_version"
         implementation "de.monticore.lang:cd4analysis:$mc_version:cddiff"
 
