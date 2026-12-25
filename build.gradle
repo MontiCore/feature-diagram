@@ -39,6 +39,7 @@ subprojects {
     implementation "de.monticore:monticore-grammar:$mc_version"
     implementation "de.monticore:monticore-runtime:$mc_version"
     implementation "de.se_rwth.commons:se-commons-logging:$logging_version"
+    // not used directly, only declared to override the outdated version from MLC
     implementation "org.codehaus.plexus:plexus-archiver:$plexus_archiver_version"
     implementation "commons-cli:commons-cli:$commons_cli_version"
     implementation "com.google.guava:guava:$guava_version"
